@@ -1,10 +1,9 @@
 name: dependabot auto-merge
 
-# SECURITY: pull_request_target は write 権限つきの GITHUB_TOKEN で base ブランチの
-# 定義を実行する。したがってこのワークフローでは PR のコードを絶対に checkout / 実行しない。
-# ビルドやテストのステップをここに足すと PR 側の任意コードに write token を渡すことになる。
-# 検証は ci.yaml (pull_request, read-only トークン) の責務であり、ここは API 呼び出しのみに留める。
-on: pull_request_target
+# Dependabot PR にだけ反応する。PR のコードは checkout も実行もしない。
+# ここにビルドやテストのステップを足すと、PR 側のコードを write 権限つきの
+# トークンで走らせることになる。検証は ci.yaml (read-only) の責務。
+on: pull_request
 
 permissions:
   contents: write
