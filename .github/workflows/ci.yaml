@@ -28,7 +28,7 @@ jobs:
 
       # ワークフロー定義自体の静的検査。uv のセットアップより前に置いて早く落とす。
       - name: Lint workflows
-        uses: raven-actions/actionlint@v2.2.0
+        uses: raven-actions/actionlint@v2.3.0
 
       # actionlint は式の中身しか検査しない。二重波括弧が一重に潰れると、YAML としても
       # ワークフロー定義としても妥当な「ただの文字列」になり、警告なしで素通りしてしまう
@@ -55,7 +55,7 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           version: ${{ steps.uv-version.outputs.version }}
           enable-cache: true
