@@ -1,23 +1,15 @@
+.DS_Store
+
+# 生成側が hanwarai/rss へ移る前にローカルで作られた残骸。
+# このリポジトリではもう生成されないが、手元のクローンには残っている
 __pycache__/
-*.py[cod]
-.venv/
+.coverage
 .mypy_cache/
 .pytest_cache/
 .ruff_cache/
-.claude/
+.venv/
+feeds/
+tests/
 
-# coverage
-.coverage
-.coverage.*
-coverage.xml
-htmlcov/
-
-# editors / OS
-.DS_Store
-.idea/
-.vscode/
-.env
-
-# 生成物
-feeds/*
-!feeds/.gitkeep
+# Claude Code がローカルで書くもの。settings.json は共有する余地があるので除外しない
+.claude/command_histories.log
