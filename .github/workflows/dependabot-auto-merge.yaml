@@ -35,13 +35,24 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          # check が既に green だと --auto は "clean status" で失敗する。その場合は素の
-          # merge にフォールバックする。--admin を付けないので branch protection は
-          # 依然として効き、赤い PR がマージされることはない。
-          if gh pr merge --auto --squash "$PR_URL"; then
-            echo "auto-merge を有効化した"
+          # gh は PR が既にマージ可能なら --auto でもその場でマージする。本当に
+          # enablePullRequestAutoMerge を呼ぶ経路では、.github/workflows/ を触る PR は
+          # 「GitHub App に workflows 権限が無い」として拒否される。workflows は
+          # GITHUB_TOKEN に付与できる 17 スコープに無いので権限追加では直らない
+          # (2026-11-24 の run 45391488366 では通っていた。GitHub が後から締めた)。
+          # github-actions の bump は必ず workflows/ を触るので、ここを単純な --auto 1 本に
+          # 戻すと週次の bump が毎回落ちる。--admin は付けないので branch protection は
+          # 効いたままで、赤い PR はマージされない。
+          if err=$(gh pr merge --auto --squash "$PR_URL" 2>&1); then
+            echo "${err:-マージまたは auto-merge の有効化に成功した}"
           else
-            echo "::notice::auto-merge の有効化に失敗。check が既に green とみなして直接マージを試みる"
+            echo "::notice::auto-merge の有効化に失敗。必須チェックを待って直接マージする: $err"
+            # このワークフローとゲートは同時に起動するので、必須チェックが API に
+            # 現れるまで待つ。待ち時間は timeout-minutes で頭打ちになる
+            until gh pr checks "$PR_URL" --required 2>/dev/null | grep -q .; do
+              sleep 3
+            done
+            gh pr checks "$PR_URL" --required --watch --fail-fast
             gh pr merge --squash "$PR_URL"
           fi
 
